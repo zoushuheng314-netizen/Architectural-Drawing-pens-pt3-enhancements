@@ -18,7 +18,7 @@ class ProductController extends Controller {
         ];
     }
 
-   
+  
     private function requireAdmin() {
         $role = $_SESSION['user']['staff_role'] ?? '';
         if ($role !== 'Admin') {
@@ -27,6 +27,51 @@ class ProductController extends Controller {
             $this->index();
             exit;
         }
+    }
+
+ 
+    private function handleImageUpload($fileInputName = 'product_image_file') {
+        if (!isset($_FILES[$fileInputName]) || $_FILES[$fileInputName]['error'] === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+
+        $file = $_FILES[$fileInputName];
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            throw new Exception('Image upload failed. Error code: ' . $file['error']);
+        }
+
+      
+        $maxSize = 2 * 1024 * 1024;
+        if ($file['size'] > $maxSize) {
+            throw new Exception('Image size must be 2MB or less.');
+        }
+
+       
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($file['tmp_name']);
+
+        if (!in_array($ext, $allowedExtensions, true) || !in_array($mimeType, $allowedMimeTypes, true)) {
+            throw new Exception('Invalid image type. Only JPG, JPEG, PNG, GIF, and WEBP are allowed.');
+        }
+
+        $uploadDir = 'images/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+      
+        $newFilename = uniqid('prod_', true) . '.' . $ext;
+        $destination = $uploadDir . $newFilename;
+
+        if (!move_uploaded_file($file['tmp_name'], $destination)) {
+            throw new Exception('Failed to save uploaded image to server.');
+        }
+
+        return $newFilename;
     }
 
     public function index() {
@@ -45,8 +90,16 @@ class ProductController extends Controller {
     public function save() {
         $this->requireAdmin();
         $data = $_POST;
-        $this->model->create($data);
-        $this->flash('Product created successfully.', 'success');
+
+        try {
+            $uploadedImage = $this->handleImageUpload('product_image_file');
+            $data['product_image'] = $uploadedImage ?? '';
+            $this->model->create($data);
+            $this->flash('Product created successfully.', 'success');
+        } catch (Exception $e) {
+            $this->flash($e->getMessage(), 'danger');
+        }
+
         $this->index();
     }
 
@@ -65,8 +118,18 @@ class ProductController extends Controller {
     public function update() {
         $this->requireAdmin();
         $data = $_POST;
-        $this->model->update($data);
-        $this->flash('Product updated successfully.', 'success');
+        $existingImage = $data['existing_image'] ?? '';
+
+        try {
+            $uploadedImage = $this->handleImageUpload('product_image_file');
+         
+            $data['product_image'] = ($uploadedImage !== null) ? $uploadedImage : $existingImage;
+            $this->model->update($data);
+            $this->flash('Product updated successfully.', 'success');
+        } catch (Exception $e) {
+            $this->flash($e->getMessage(), 'danger');
+        }
+
         $this->index();
     }
 

@@ -26,7 +26,7 @@ ob_start();
 
         <hr>
 
-        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
+        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
             <?php if (isset($aproduct)): ?>
             <input type="hidden" name="original_product_num" value="<?php echo htmlspecialchars($aproduct['fld_product_num']); ?>">
             <?php endif; ?>
@@ -111,8 +111,14 @@ ob_start();
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <label for="product_image" class="form-label">Image</label>
-                    <input name="product_image" id="product_image" type="text" class="form-control" placeholder="Enter image filename" value="<?php echo isset($aproduct) ? htmlspecialchars($aproduct['fld_product_image']) : ''; ?>">
+                    <label for="product_image_file" class="form-label">Product Image</label>
+                    <input name="product_image_file" id="product_image_file" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp">
+                    <input type="hidden" name="existing_image" value="<?= isset($aproduct) ? htmlspecialchars($aproduct['fld_product_image'] ?? '') : '' ?>">
+                    <?php if (isset($aproduct) && !empty($aproduct['fld_product_image'])): ?>
+                        <small class="text-muted d-block mt-1">
+                            Current: <?= htmlspecialchars($aproduct['fld_product_image']) ?>
+                        </small>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -193,7 +199,6 @@ ob_start();
     </div>
 </div>
 
-<!-- Product Image Modal -->
 <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">

@@ -1,5 +1,5 @@
 <?php
-
+require_once 'models/staffmodel.php';
 class AuthController {
 
     private $turnstileSiteKey = '1x00000000000000000000AA';
@@ -14,7 +14,7 @@ class AuthController {
             session_start();
         }
 if (!empty($_SESSION['user'])) {
-            header('Location: ' . BASE_URL . '/');
+            header('Location: ' . BASE_URL);
             exit;
         }
 
@@ -42,7 +42,7 @@ if (!empty($_SESSION['user'])) {
                         'staff_email' => $user['fld_staff_email'],
                         'staff_role' => $user['fld_staff_role'] ?? 'Normal Staff'
                     ];
-                    header('Location: ' . BASE_URL . '/');
+                    header('Location: ' . BASE_URL );
                     exit;
                 } else {
                     $error = 'Invalid Staff ID/Email or password.';
@@ -71,7 +71,7 @@ if (!empty($_SESSION['user'])) {
         
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         header('Pragma: no-cache');
-        header('Location: ' . BASE_URL . '/authcontroller/login');
+        header('Location: ' . BASE_URL . 'authcontroller/login');
         exit;
     }
 

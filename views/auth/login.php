@@ -24,7 +24,7 @@
         </div>
       <?php endif; ?>
 
-      <form method="POST" action="<?= BASE_URL ?>/authcontroller/login" novalidate>
+      <form method="POST" action="<?= BASE_URL ?>authcontroller/login" novalidate>
         <div class="mb-3">
           <label for="identifier" class="form-label fw-semibold">Staff ID or Email</label>
           <input type="text" class="form-control" id="identifier" name="identifier"

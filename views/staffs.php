@@ -32,7 +32,7 @@ ob_start();
             <?php endif; ?>
 
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="staff_num" class="form-label">Staff ID <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="text" name="staff_num" id="staff_num" class="form-control" placeholder="Enter Staff ID" value="<?= htmlspecialchars($astaff['fld_staff_num'] ?? '') ?>" required>
                     <div class="invalid-feedback">
@@ -40,7 +40,7 @@ ob_start();
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="staff_name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="text" name="staff_name" id="staff_name" class="form-control" placeholder="Enter Staff Name" value="<?= htmlspecialchars($astaff['fld_staff_name'] ?? '') ?>" required>
                     <div class="invalid-feedback">
@@ -48,7 +48,7 @@ ob_start();
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="staff_phone" class="form-label">Phone Number <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="text" name="staff_phone" id="staff_phone" class="form-control" placeholder="Enter Phone Number" value="<?= htmlspecialchars($astaff['fld_staff_phone'] ?? '') ?>" required>
                     <div class="invalid-feedback">
@@ -56,11 +56,38 @@ ob_start();
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="staff_email" class="form-label">Email Address <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="email" name="staff_email" id="staff_email" class="form-control" placeholder="Enter Email Address" value="<?= htmlspecialchars($astaff['fld_staff_email'] ?? '') ?>" required>
                     <div class="invalid-feedback">
                         Please enter a valid email address.
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="staff_password" class="form-label">
+                        Password
+                        <?php if (!isset($astaff)): ?>
+                            <span class="text-danger" aria-hidden="true">*</span>
+                        <?php else: ?>
+                            <small class="text-muted">(leave blank to keep current)</small>
+                        <?php endif; ?>
+                    </label>
+                    <input type="password" name="staff_password" id="staff_password" class="form-control" placeholder="<?= isset($astaff) ? 'Enter new password (optional)' : 'Enter Password' ?>" <?= isset($astaff) ? '' : 'required' ?>>
+                    <div class="invalid-feedback">
+                        Please enter a password.
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="staff_role" class="form-label">Role <span class="text-danger" aria-hidden="true">*</span></label>
+                    <?php $currentRole = $astaff['fld_staff_role'] ?? 'Normal Staff'; ?>
+                    <select name="staff_role" id="staff_role" class="form-select" required>
+                        <option value="Normal Staff" <?= $currentRole === 'Normal Staff' ? 'selected' : '' ?>>Normal Staff</option>
+                        <option value="Admin" <?= $currentRole === 'Admin' ? 'selected' : '' ?>>Admin</option>
+                    </select>
+                    <div class="invalid-feedback">
+                        Please select a role.
                     </div>
                 </div>
             </div>
@@ -107,17 +134,24 @@ ob_start();
                         <th>Name</th>
                         <th>Phone</th>
                         <th>Email</th>
+                        <th>Role</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (!empty($staffs)): ?>
                         <?php foreach ($staffs as $staff): ?>
+                            <?php $role = $staff['fld_staff_role'] ?? 'Normal Staff'; ?>
                             <tr>
                                 <td><?= htmlspecialchars($staff['fld_staff_num'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($staff['fld_staff_name'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($staff['fld_staff_phone'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($staff['fld_staff_email'] ?? '') ?></td>
+                                <td>
+                                    <span class="badge <?= $role === 'Admin' ? 'bg-danger' : 'bg-secondary' ?>">
+                                        <?= htmlspecialchars($role) ?>
+                                    </span>
+                                </td>
                                 <td>
                                     <a href="<?= BASE_URL ?>staffcontroller/edit/<?= rawurlencode($staff['fld_staff_num'] ?? '') ?>" class="btn btn-sm btn-warning">
                                         <i class="bi bi-pencil"></i>
@@ -130,7 +164,7 @@ ob_start();
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="5" class="text-center">No staff members found</td>
+                            <td colspan="6" class="text-center">No staff members found</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>

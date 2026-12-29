@@ -127,7 +127,7 @@ ob_start();
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover datatable">
                 <thead class="table-dark">
                     <tr>
                         <th>Staff ID</th>

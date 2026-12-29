@@ -1,26 +1,32 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once 'core/controller.php';
 require_once 'core/database.php';
 require_once 'core/identifier.php';
 
-if (isset($_GET['url']))
+if (isset($_GET['url'])) {
     $url = explode('/', rtrim($_GET['url'], '/'));
-else
+} else {
     $url = array();
-
-if (!empty($url[0])) {
-    $controllerName = $url[0];
-    if (isset($url[1])) {
-        $method = $url[1];
-    } else {
-        $method = "index";
-    }  
-  $params = array_slice($url, 2);
-  $controllerFile = "controllers/$controllerName.php";
 }
-else {
-   require_once 'views/home.php';
+
+$controllerName = !empty($url[0]) ? $url[0] : '';
+$method = isset($url[1]) ? $url[1] : 'index';
+$params = array_slice($url, 2);
+
+// 全局未登录拦截：除 authcontroller 外，任何页面都必须登录后才能访问
+if (strtolower($controllerName) !== 'authcontroller' && empty($_SESSION['user'])) {
+    header('Location: ' . BASE_URL . 'authcontroller/login');
+    exit;
+}
+
+if (!empty($controllerName)) {
+    $controllerFile = "controllers/$controllerName.php";
+} else {
+    require_once 'views/home.php';
     exit;
 }
 
@@ -38,5 +44,4 @@ if (file_exists($controllerFile)) {
     http_response_code(404);
     echo "Controller not found!";
 }
-
 ?>

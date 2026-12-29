@@ -9,7 +9,17 @@ class staffcontroller extends Controller {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+        if (($_SESSION['user']['staff_role'] ?? '') !== 'Admin') {
+            http_response_code(403);
+            die('<div style="font-family:sans-serif;padding:40px;text-align:center;">
+                    <h2 style="color:#dc3545;">403 - Access Denied</h2>
+                    <p>You do not have permission to access the Staffs page.</p>
+                    <a href="' . BASE_URL . '">Back to Home</a>
+                 </div>');
+        }
+        $this->staffModel = $this->model("staffmodel");
     }
+    
 
     private function flash($message, $context = 'success') {
         $_SESSION['flash'] = [

@@ -4,9 +4,23 @@ class customercontroller extends Controller {
     private $customerModel;
 
     public function __construct() {
-        $this->customerModel = $this->model("customermodel");
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
+        }
+        $this->requireAdmin();
+        $this->customerModel = $this->model("customermodel");
+    }
+
+    // RBAC 检查：只有 Admin 能访问 Customers 模块
+    private function requireAdmin() {
+        $role = $_SESSION['user']['staff_role'] ?? '';
+        if ($role !== 'Admin') {
+            http_response_code(403);
+            die('<div style="font-family:sans-serif;padding:40px;text-align:center;">
+                    <h2 style="color:#dc3545;">403 - Access Denied</h2>
+                    <p>You do not have permission to access the Customers page.</p>
+                    <a href="' . BASE_URL . '">Back to Home</a>
+                 </div>');
         }
     }
 

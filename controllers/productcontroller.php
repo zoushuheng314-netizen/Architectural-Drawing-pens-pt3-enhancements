@@ -10,12 +10,23 @@ class ProductController extends Controller {
         }
     }
 
-    // Set a one-shot flash message for the next page load
+  
     private function flash($message, $context = 'success') {
         $_SESSION['flash'] = [
             'message' => $message,
             'context' => $context
         ];
+    }
+
+   
+    private function requireAdmin() {
+        $role = $_SESSION['user']['staff_role'] ?? '';
+        if ($role !== 'Admin') {
+            http_response_code(403);
+            $this->flash('Access Denied: You do not have permission to perform this action.', 'danger');
+            $this->index();
+            exit;
+        }
     }
 
     public function index() {
@@ -32,6 +43,7 @@ class ProductController extends Controller {
     }
 
     public function save() {
+        $this->requireAdmin();
         $data = $_POST;
         $this->model->create($data);
         $this->flash('Product created successfully.', 'success');
@@ -39,6 +51,7 @@ class ProductController extends Controller {
     }
 
     public function edit($id) {
+        $this->requireAdmin();
         $aproduct = $this->model->readById($id);
         if (!$aproduct) {
             exit;
@@ -50,6 +63,7 @@ class ProductController extends Controller {
     }
 
     public function update() {
+        $this->requireAdmin();
         $data = $_POST;
         $this->model->update($data);
         $this->flash('Product updated successfully.', 'success');
@@ -57,6 +71,7 @@ class ProductController extends Controller {
     }
 
     public function delete($id) {
+        $this->requireAdmin();
         $aproduct = $this->model->readById($id);
         if (!$aproduct) {
             exit;
@@ -66,5 +81,4 @@ class ProductController extends Controller {
         $this->index();
     }
 }
-
 ?>
